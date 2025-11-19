@@ -4,10 +4,26 @@ using MinimalTodoApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add the database context to the services container.  This allows the database to be injected into the API endpoints.
-builder.Services.AddDbContext<TodoDb>(options
-    => options.UseSqlServer(builder.Configuration.GetConnectionString("MinimalTodo"))
-    );
+// Determine connection string source
+string? connectionString = builder.Configuration.GetConnectionString("TodoDb");
+string connectionSource = "Configuration";
+
+if (args.Length > 0)
+{
+    connectionString = args[0];
+    connectionSource = "CommandLine";
+}
+
+// Register DbContext
+builder.Services.AddDbContext<TodoDb>(options =>
+    options.UseSqlServer(connectionString));
+
+// Store source info for later use in endpoints
+builder.Services.AddSingleton(new ConnectionInfo
+{
+    Source = connectionSource,
+    ConnectionString = connectionString
+});
 
 var app = builder.Build();
 
@@ -134,22 +150,34 @@ app.MapDelete("/todos/{id}", async (Guid id, TodoDb db) =>
 });
 
 // Health check endpoint for database connection
-app.MapGet("/health/db", async (TodoDb db) =>
+app.MapGet("/health/db", async (TodoDb db, ConnectionInfo connInfo) =>
 {
     try
     {
         if (await db.Database.CanConnectAsync())
         {
-            return ApiResponse.Success(data: (object?)null, message: "Database connection successful", httpCode: 200);
+            return ApiResponse.Success(
+                data: new { ConnectionSource = connInfo.Source },
+                message: $"Database connection successful by {connInfo.Source}",
+                httpCode: 200
+            );
         }
         else
         {
-            return ApiResponse.Error(message: "Database connection failed", httpCode: 503, error: "Unable to connect to database");
+            return ApiResponse.Error(
+                message: $"Database connection failed by {connInfo.Source}",
+                httpCode: 503,
+                error: "Unable to connect to database"
+            );
         }
     }
     catch (Exception ex)
     {
-        return ApiResponse.Error(message: "Unexpected error", httpCode: 500, error: $"Error Message Detail: {ex.Message}");
+        return ApiResponse.Error(
+            message: $"Unexpected error by connection string {connInfo.Source}",
+            httpCode: 500,
+            error: $"Error Message Detail: {ex.Message}"
+        );
     }
 });
 

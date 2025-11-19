@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MinimalTodoApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+09f19b75085d90fe5fc2240c2e01174bdbca10fc")]
 [assembly: System.Reflection.AssemblyProductAttribute("MinimalTodoApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MinimalTodoApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
