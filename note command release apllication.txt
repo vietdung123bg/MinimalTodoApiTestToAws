@@ -1,0 +1,39 @@
+🛠 Step 1: Build the Application
+From your project root:
+
+------------------ run this bash command ------------------
+command: dotnet build -c Release
+
+-c Release → compiles in Release mode (optimized, no debug overhead).
+
+Output goes into: bin/Release/net8.0/
+
+🛠 Step 2: Publish the Application
+Publishing bundles everything needed to run:
+
+------------------ run this bash command ------------------
+command: dotnet publish -c Release -o ./publish
+
+This creates a publish folder with:
+- Your compiled DLLs
+- Config files
+- Dependencies
+
+👉 If you want a self-contained executable (no need to install .NET runtime on server):
+
+------------------ run this bash command ------------------
+command: dotnet publish -c Release -r win-x64 --self-contained true -o ./publish
+
+That gives you a MinimalTodoApi.exe you can run directly.
+
+🛠 Step 3: Run Locally (Release Build)
+Navigate into the publish folder:
+
+------------------ run these bash commands ------------------
+command 1: cd publish
+command 2: dotnet MinimalTodoApi.dll
+
+Or, if self-contained:
+
+------------------ run this bash command ------------------
+./MinimalTodoApi.exe
